@@ -68,12 +68,15 @@
 
 .landing-hero-btn {
     padding: 0 25px;
+    border: none;
     border-radius: 10px;
     background: var(--hero-ink);
     color: #ffffff;
+    font-family: inherit;
     font-size: 15px;
     font-weight: 500;
     line-height: 41px;
+    cursor: pointer;
     transition: background 0.2s;
 }
 
@@ -173,8 +176,48 @@
 .landing-bar-travel { width: 48%; background: #4e88d7; }
 .landing-bar-bills { width: 38%; background: #7e77d7; }
 
-/* Target for "See how it works"; offset clears the sticky navbar */
-.landing-hero-end { scroll-margin-top: 60px; }
+/* "See how it works" video modal */
+
+.video-modal {
+    width: min(800px, calc(100vw - 2rem));
+    max-width: none;
+    margin: auto;
+    border: none;
+    border-radius: var(--radius-md);
+    background: #111111;
+    overflow: hidden;
+}
+
+.video-modal::backdrop { background: rgba(0, 0, 0, 0.7); }
+
+.video-modal-close {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.video-modal-close:hover { color: #addfcc; }
+
+.video-modal-close:focus-visible {
+    outline: 2px solid #addfcc;
+    outline-offset: -6px;
+}
+
+.video-modal-frame { aspect-ratio: 16 / 9; }
+
+.video-modal-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
 
 @media (max-width: 600px) {
     .landing-hero-title {

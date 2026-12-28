@@ -20,7 +20,7 @@
     </p>
     <div class="landing-hero-actions">
         <a href="{{ url_for('register') }}" class="landing-hero-btn">Create free account</a>
-        <a href="#how-it-works" class="landing-hero-btn">See how it works</a>
+        <button type="button" class="landing-hero-btn" id="open-video">See how it works</button>
     </div>
 
     <div class="landing-preview">
@@ -58,7 +58,15 @@
         </div>
     </div>
 </section>
-<div id="how-it-works" class="landing-hero-end"></div>
+
+{# Placeholder video: replace the ID after /embed/ with your own #}
+<dialog class="video-modal" id="video-modal" aria-label="See how Spendly works"
+        data-video-url="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ">
+    <div class="video-modal-panel">
+        <button type="button" class="video-modal-close" id="close-video" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame" id="video-frame"></div>
+    </div>
+</dialog>
 
 <section class="features">
     <div class="features-inner">
@@ -88,4 +96,48 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const modal = document.getElementById("video-modal");
+        const frame = document.getElementById("video-frame");
+
+        // Removing the iframe stops the video
+        function stopVideo() {
+            frame.replaceChildren();
+        }
+
+        function closeModal() {
+            stopVideo();
+            modal.close();
+        }
+
+        document.getElementById("open-video").addEventListener("click", function () {
+            const video = document.createElement("iframe");
+            video.src = modal.dataset.videoUrl;
+            video.title = "How Spendly works";
+            video.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+            video.allowFullscreen = true;
+            // YouTube refuses to play embeds that send no referrer
+            video.referrerPolicy = "strict-origin-when-cross-origin";
+            frame.replaceChildren(video);
+            modal.showModal();
+        });
+
+        document.getElementById("close-video").addEventListener("click", closeModal);
+
+        // The panel fills the dialog, so a click on the dialog itself is on the backdrop
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) closeModal();
+        });
+
+        // Covers closing with Esc, which the browser handles itself. This event can
+        // arrive late, so skip it if the modal has already been opened again.
+        modal.addEventListener("close", function () {
+            if (!modal.open) stopVideo();
+        });
+    })();
+</script>
 {% endblock %}
