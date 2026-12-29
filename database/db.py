@@ -46,6 +46,18 @@ def init_db():
         )
 
 
+def create_user(name, email, password):
+    """Insert a user with a hashed password and return the new id.
+
+    Raises sqlite3.IntegrityError if the email is already registered.
+    """
+    with closing(get_db()) as conn, conn:
+        return conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        ).lastrowid
+
+
 def seed_db():
     """Insert a demo user and sample expenses, unless any user already exists."""
     # (day of current month, amount, category, description)

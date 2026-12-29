@@ -21,9 +21,10 @@ No tests exist yet. `pytest-flask` is installed; its `client` fixture needs an `
 
 This is a step-by-step teaching project in which students implement most of the backend. Several parts are deliberate stubs, not bugs. Don't fill them in unless asked:
 
-- `database/db.py` (Step 1) is implemented: `get_db()` returns a SQLite connection with `row_factory` and foreign keys enabled, which the caller must close; `init_db()` creates the `users` and `expenses` tables; `seed_db()` adds a demo user and sample expenses if there are no users. `app.py` runs the last two on import, so importing `app` in tests touches the real, git-ignored `expense_tracker.db`.
+- `database/db.py` (Step 1) is implemented: `get_db()` returns a SQLite connection with `row_factory` and foreign keys enabled, which the caller must close; `init_db()` creates the `users` and `expenses` tables; `create_user()` inserts a user with a hashed password and raises `sqlite3.IntegrityError` if the email is taken; `seed_db()` adds a demo user and sample expenses if there are no users. `app.py` runs `init_db()` and `seed_db()` on import, so importing `app` in tests touches the real, git-ignored `expense_tracker.db`.
 - The placeholder routes in `app.py` (logout, profile, expense add/edit/delete) return strings naming the step that implements them.
-- The login and register forms POST to `/login` and `/register`, but those routes accept only GET, so submitting returns 405. Both templates already display an `error` variable if one is passed.
+- Registration (Step 2) is implemented: `POST /register` validates the form, creates the user and redirects to `/login?registered=1`, which shows a confirmation message. It does not sign the user in.
+- The login form POSTs to `/login`, but that route accepts only GET, so submitting returns 405. Its template already displays an `error` variable if one is passed.
 
 ## Front end
 
