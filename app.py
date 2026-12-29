@@ -2,6 +2,7 @@ import os
 import re
 import secrets
 import sqlite3
+from datetime import date
 
 from flask import Flask, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -24,6 +25,21 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
 MIN_PASSWORD_LENGTH = 8
 
+# Shown on the profile page until it reads the user's own expenses.
+SAMPLE_EXPENSES = [
+    {"date": day, "description": description, "category": category, "amount": amount}
+    for day, amount, category, description in [
+        (date(2026, 12, 2), 450.00, "Food", "Groceries"),
+        (date(2026, 12, 5), 120.00, "Transport", "Auto rickshaw"),
+        (date(2026, 12, 8), 1850.00, "Bills", "Electricity bill"),
+        (date(2026, 12, 11), 600.00, "Health", "Pharmacy"),
+        (date(2026, 12, 15), 499.00, "Entertainment", "Movie tickets"),
+        (date(2026, 12, 19), 2299.00, "Shopping", "New shoes"),
+        (date(2026, 12, 23), 250.00, "Other", "Birthday card and gift wrap"),
+        (date(2026, 12, 27), 780.50, "Food", "Dinner with friends"),
+    ]
+]
+
 with app.app_context():
     init_db()
     seed_db()
@@ -40,6 +56,29 @@ def load_user():
         session.clear()
 
 
+def summarise_expenses(expenses):
+    """Return (summary, categories) for the profile page, largest category first."""
+    total = sum(expense["amount"] for expense in expenses)
+
+    amounts = {}
+    for expense in expenses:
+        category = expense["category"]
+        amounts[category] = amounts.get(category, 0) + expense["amount"]
+
+    categories = [
+        {"name": name, "amount": amount, "percent": amount / total * 100 if total else 0}
+        for name, amount in sorted(
+            amounts.items(), key=lambda item: item[1], reverse=True
+        )
+    ]
+    summary = {
+        "total": total,
+        "count": len(expenses),
+        "top_category": categories[0]["name"] if categories else None,
+    }
+    return summary, categories
+
+
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
@@ -52,7 +91,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if g.user:
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
     if request.method == "GET":
         return render_template("register.html")
 
@@ -84,7 +123,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if g.user:
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
     if request.method == "GET":
         return render_template("login.html")
 
@@ -102,13 +141,27 @@ def login():
 
     session.clear()
     session["user_id"] = user["id"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("landing"))
+
+
+@app.route("/profile")
+def profile():
+    if g.user is None:
+        return redirect(url_for("login"))
+
+    expenses = sorted(
+        SAMPLE_EXPENSES, key=lambda expense: expense["date"], reverse=True
+    )
+    summary, categories = summarise_expenses(expenses)
+    return render_template(
+        "profile.html", expenses=expenses, summary=summary, categories=categories
+    )
 
 
 @app.route("/terms")
@@ -124,11 +177,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():

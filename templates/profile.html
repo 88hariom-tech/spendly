@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <header class="profile-header">
+        <span class="profile-avatar" aria-hidden="true">{{ g.user.name[0]|upper }}</span>
+        <div class="profile-identity">
+            <h1 class="profile-name">{{ g.user.name }}</h1>
+            <p class="profile-email">{{ g.user.email }}</p>
+        </div>
+    </header>
+
+    <p class="profile-note">Sample data: your own expenses will appear here soon.</p>
+
+    <section class="profile-summary" aria-label="Summary">
+        <div class="profile-card">
+            <h2 class="profile-stat-label">Total spent</h2>
+            <p class="profile-stat-value">₹{{ "{:,.2f}".format(summary.total) }}</p>
+        </div>
+        <div class="profile-card">
+            <h2 class="profile-stat-label">Expenses</h2>
+            <p class="profile-stat-value">{{ summary.count }}</p>
+        </div>
+        <div class="profile-card">
+            <h2 class="profile-stat-label">Top category</h2>
+            <p class="profile-stat-value">{{ summary.top_category or "—" }}</p>
+        </div>
+    </section>
+
+    <div class="profile-details{% if not categories %} profile-details-single{% endif %}">
+
+        <section class="profile-card">
+            <h2 class="profile-card-title">Recent expenses</h2>
+            {% if expenses %}
+            <div class="profile-table-wrap">
+                <table class="profile-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="profile-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr>
+                            <td class="profile-date">{{ expense.date.day }} {{ expense.date.strftime("%b %Y") }}</td>
+                            <td class="profile-description">{{ expense.description or "—" }}</td>
+                            <td>{{ expense.category }}</td>
+                            <td class="profile-amount">₹{{ "{:,.2f}".format(expense.amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="profile-empty">No expenses yet.</p>
+            {% endif %}
+        </section>
+
+        {% if categories %}
+        <section class="profile-card">
+            <h2 class="profile-card-title">Spending by category</h2>
+            <ul class="profile-categories">
+                {% for category in categories %}
+                <li>
+                    <div class="profile-category-row">
+                        <span>{{ category.name }}</span>
+                        <span class="profile-amount">₹{{ "{:,.2f}".format(category.amount) }}</span>
+                    </div>
+                    <div class="profile-bar-track" aria-hidden="true">
+                        <div class="profile-bar" style="width: {{ '%.2f'|format(category.percent) }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
