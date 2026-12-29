@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Spendly is an expense tracker built with Flask, Jinja templates, and plain CSS/JS. There is no build step or linter. Amounts are in rupees (₹).
+
+## Commands
+
+Dependencies live in `venv/`; the system Python does not have them. From the repo root on Windows:
+
+```
+venv\Scripts\python.exe -m pip install -r requirements.txt
+venv\Scripts\python.exe app.py                                  # debug server on http://localhost:5001
+venv\Scripts\python.exe -m pytest                               # all tests
+venv\Scripts\python.exe -m pytest tests/test_x.py::test_name    # single test
+```
+
+No tests exist yet. `pytest-flask` is installed; its `client` fixture needs an `app` fixture in a `conftest.py`, which has to be created. There is no app factory: import `app` from `app.py`.
+
+## Project state
+
+This is a step-by-step teaching project in which students implement most of the backend. Several parts are deliberate stubs, not bugs. Don't fill them in unless asked:
+
+- `database/db.py` (Step 1) is implemented: `get_db()` returns a SQLite connection with `row_factory` and foreign keys enabled, which the caller must close; `init_db()` creates the `users` and `expenses` tables; `seed_db()` adds a demo user and sample expenses if there are no users. `app.py` runs the last two on import, so importing `app` in tests touches the real, git-ignored `expense_tracker.db`.
+- The placeholder routes in `app.py` (logout, profile, expense add/edit/delete) return strings naming the step that implements them.
+- The login and register forms POST to `/login` and `/register`, but those routes accept only GET, so submitting returns 405. Both templates already display an `error` variable if one is passed.
+
+## Front end
+
+- Every page extends `templates/base.html`, which holds the navbar and footer and provides the blocks `title`, `head`, `content`, and `scripts`.
+- `static/css/style.css` is loaded on every page. It holds the design tokens (CSS variables in `:root`) and shared styles, grouped by section. Use the variables rather than hard-coded colours and fonts.
+- Page-specific CSS goes in its own file, loaded through the `head` block, as `landing.html` does with `landing.css`. Page-specific JS goes in the `scripts` block; `static/js/main.js` is global and currently empty.
+- The landing hero is styled by the `.landing-*` classes in `landing.css`. The `.hero*` and `.mock-*` rules in `style.css` are left over from the old hero and unused.
+- Placeholders awaiting real content: the YouTube ID in `data-video-url` in `landing.html`, and the contact email in `privacy.html`.
