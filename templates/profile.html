@@ -18,6 +18,24 @@
         </div>
     </header>
 
+    <form class="profile-filter" method="get" action="{{ url_for('profile') }}">
+        {% if error %}
+        <p class="profile-filter-error" role="alert">{{ error }}</p>
+        {% endif %}
+        <div class="profile-filter-field">
+            <label for="from">From</label>
+            <input type="date" id="from" name="from" class="form-input" value="{{ date_from }}">
+        </div>
+        <div class="profile-filter-field">
+            <label for="to">To</label>
+            <input type="date" id="to" name="to" class="form-input" value="{{ date_to }}">
+        </div>
+        <button type="submit" class="btn-primary">Apply</button>
+        {% if date_from or date_to %}
+        <a href="{{ url_for('profile') }}" class="btn-ghost">Clear</a>
+        {% endif %}
+    </form>
+
     <section class="profile-summary" aria-label="Summary">
         <div class="profile-card">
             <h2 class="profile-stat-label">Total spent</h2>
@@ -36,7 +54,7 @@
     <div class="profile-details{% if not categories %} profile-details-single{% endif %}">
 
         <section class="profile-card">
-            <h2 class="profile-card-title">Recent expenses</h2>
+            <h2 class="profile-card-title">Expenses</h2>
             {% if expenses %}
             <div class="profile-table-wrap">
                 <table class="profile-table">
@@ -61,7 +79,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="profile-empty">No expenses yet.</p>
+            <p class="profile-empty">{% if filtered %}No expenses in this date range.{% else %}No expenses yet.{% endif %}</p>
             {% endif %}
         </section>
 

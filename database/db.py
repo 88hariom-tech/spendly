@@ -75,6 +75,29 @@ def get_user_by_id(user_id):
         ).fetchone()
 
 
+def get_expenses(user_id, start=None, end=None):
+    """Return the user's expenses as dicts, newest first.
+
+    start and end are optional datetime.date limits, both inclusive.
+    """
+    query = (
+        "SELECT date, description, category, amount FROM expenses WHERE user_id = ?"
+    )
+    params = [user_id]
+    # Dates are stored as YYYY-MM-DD text, so they compare correctly as strings.
+    if start is not None:
+        query += " AND date >= ?"
+        params.append(start.isoformat())
+    if end is not None:
+        query += " AND date <= ?"
+        params.append(end.isoformat())
+    query += " ORDER BY date DESC, id DESC"
+
+    with closing(get_db()) as conn:
+        rows = conn.execute(query, params).fetchall()
+    return [{**dict(row), "date": date.fromisoformat(row["date"])} for row in rows]
+
+
 def seed_db():
     """Insert a demo user and sample expenses, unless any user already exists."""
     # (day of current month, amount, category, description)

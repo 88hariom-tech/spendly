@@ -10,6 +10,7 @@ from werkzeug.security import check_password_hash
 from database.db import (
     create_user,
     get_db,
+    get_expenses,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -25,21 +26,6 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
 MIN_PASSWORD_LENGTH = 8
 
-# Shown on the profile page until it reads the user's own expenses.
-SAMPLE_EXPENSES = [
-    {"date": day, "description": description, "category": category, "amount": amount}
-    for day, amount, category, description in [
-        (date(2026, 12, 2), 450.00, "Food", "Groceries"),
-        (date(2026, 12, 5), 120.00, "Transport", "Auto rickshaw"),
-        (date(2026, 12, 8), 1850.00, "Bills", "Electricity bill"),
-        (date(2026, 12, 11), 600.00, "Health", "Pharmacy"),
-        (date(2026, 12, 15), 499.00, "Entertainment", "Movie tickets"),
-        (date(2026, 12, 19), 2299.00, "Shopping", "New shoes"),
-        (date(2026, 12, 23), 250.00, "Other", "Birthday card and gift wrap"),
-        (date(2026, 12, 27), 780.50, "Food", "Dinner with friends"),
-    ]
-]
-
 with app.app_context():
     init_db()
     seed_db()
@@ -54,6 +40,20 @@ def load_user():
     g.user = get_user_by_id(session["user_id"])
     if g.user is None:
         session.clear()
+
+
+def parse_date(value):
+    """Return the date for a YYYY-MM-DD string, or None if it is blank.
+
+    Raises ValueError for anything else.
+    """
+    if not value:
+        return None
+    parsed = date.fromisoformat(value)
+    # fromisoformat() also accepts other ISO forms, such as 20261205.
+    if parsed.isoformat() != value:
+        raise ValueError("Date must be in YYYY-MM-DD format")
+    return parsed
 
 
 def summarise_expenses(expenses):
@@ -155,13 +155,33 @@ def profile():
     if g.user is None:
         return redirect(url_for("login"))
 
-    expenses = sorted(
-        SAMPLE_EXPENSES, key=lambda expense: expense["date"], reverse=True
-    )
+    date_from = request.args.get("from", "").strip()
+    date_to = request.args.get("to", "").strip()
+
+    error = None
+    start = end = None
+    try:
+        start, end = parse_date(date_from), parse_date(date_to)
+    except ValueError:
+        error = "Please enter valid dates."
+    else:
+        if start and end and start > end:
+            error = "The From date must be on or before the To date."
+            start = end = None
+
+    expenses = get_expenses(g.user["id"], start, end)
     summary, categories = summarise_expenses(expenses)
-    return render_template(
-        "profile.html", expenses=expenses, summary=summary, categories=categories
+    page = render_template(
+        "profile.html",
+        expenses=expenses,
+        summary=summary,
+        categories=categories,
+        date_from=date_from,
+        date_to=date_to,
+        filtered=bool(start or end),
+        error=error,
     )
+    return page, 400 if error else 200
 
 
 @app.route("/terms")

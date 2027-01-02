@@ -47,6 +47,52 @@
 
 .profile-email { color: var(--ink-muted); }
 
+/* Date filter */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-filter-error {
+    flex-basis: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+.profile-filter-field {
+    flex: 0 1 11rem;
+    min-width: 0;
+}
+
+.profile-filter-field label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.profile-filter .form-input { background: var(--paper-card); }
+
+/* Same height for the inputs, button and link, so they line up. */
+.profile-filter .form-input,
+.profile-filter .btn-primary,
+.profile-filter .btn-ghost { height: 2.75rem; }
+
+.profile-filter .btn-primary,
+.profile-filter .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* Cards */
 
 .profile-card {
@@ -94,7 +140,7 @@
 
 .profile-details-single { grid-template-columns: minmax(0, 1fr); }
 
-/* Recent expenses */
+/* Expenses */
 
 .profile-table-wrap { overflow-x: auto; }
 
@@ -174,6 +220,7 @@
     .profile-page { padding: 2rem 1rem 3rem; }
     .profile-header { gap: 1rem; }
     .profile-name { font-size: 1.5rem; }
+    .profile-filter-field { flex: 1 1 100%; }
     .profile-summary { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .profile-details { gap: 1rem; }
     .profile-card { padding: 1rem; }
