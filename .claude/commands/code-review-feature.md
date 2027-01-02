@@ -1,5 +1,8 @@
-description	Runs parallel security and quality code review for a specific Spendly feature. Pass the spec name as argument e.g. /code-review-feature 03-login
-allowed-tools	Bash(git diff), Bash(git diff --staged)
+---
+description: Runs parallel security and quality code review for a specific Spendly feature. Pass the spec name as argument e.g. /code-review-feature 03-login
+allowed-tools: Bash(git diff), Bash(git diff --staged), Bash(git ls-files --others --exclude-standard)
+---
+
 Run the full code review pipeline for the feature specified in $ARGUMENTS.
 
 If no argument is provided, stop immediately and say: "Please provide a spec name. Usage: /code-review-feature e.g. /code-review-feature 03-login"
@@ -10,7 +13,8 @@ Before invoking any subagents, collect the diff:
 Run git diff for unstaged changes
 Run git diff --staged for staged changes
 Combine both into a single diff
-If both are empty, stop immediately and say: "No changes detected. Implement the feature before running code review."
+Run git ls-files --others --exclude-standard to list new files that Git isn't tracking yet, which git diff leaves out
+If the diff and the list of new files are both empty, stop immediately and say: "No changes detected. Implement the feature before running code review."
 
 Step 1: Parallel Review
 Invoke both subagents simultaneously with the same context:
@@ -18,12 +22,14 @@ Invoke both subagents simultaneously with the same context:
 spendly-security-reviewer receives:
 
 The combined diff from the pre-flight check
+The list of new files from the pre-flight check, to read and review in full as changed code
 Spec file for context: .claude/specs/$ARGUMENTS.md
 Source files to reference: app.py and database/ directory
 Instruction: Review only the changed code for security vulnerabilities. Do not comment on quality or style.
 spendly-quality-reviewer receives:
 
 The combined diff from the pre-flight check
+The list of new files from the pre-flight check, to read and review in full as changed code
 Spec file for context: .claude/specs/$ARGUMENTS.md
 Source files to reference: app.py, database/ directory, and templates/ directory
 Instruction: Review only the changed code for quality, Flask best practices, and maintainability. Do not comment on security concerns.

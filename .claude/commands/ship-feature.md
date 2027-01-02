@@ -1,5 +1,9 @@
-description	Commit, push, create PR, merge, and clean up after a feature is complete
-allowed-tools	Read, Bash, mcp__github__create_pull_request, mcp__github__merge_pull_request, mcp__github__delete_branch
+---
+description: Commit, push, create PR, merge, and clean up after a feature is complete
+allowed-tools: Read, Bash(git:*), mcp__github__create_pull_request, mcp__github__merge_pull_request, mcp__github__delete_branch
+disable-model-invocation: true
+---
+
 Step 1 — Identify current branch
 git branch --show-current
 Store this as CURRENT_BRANCH.
@@ -49,8 +53,10 @@ Description:
 <bullet list of every file changed with one line description each>
 
 ## Definition of done
-<copy the definition of done checklist from the spec,
-mark every item as checked [x]>
+<copy the definition of done checklist from the spec.
+Mark an item [x] only if it was confirmed in this session, by a passing test,
+a check in the running app, or the user saying so.
+Leave the rest as [ ] and add "(not verified)">
 
 ## How to test
 1. Run python app.py
