@@ -2,7 +2,7 @@
 
 ## Overview
 
-Replace the plain-text `/profile` placeholder with a designed page for signed-in users: an account header, spending summary, recent expenses and a category breakdown. This step is about layout and styling. The account details are real, taken from `g.user`, but the expense figures are fixed sample data built in `app.py` and labelled as such on the page. A later step can replace the sample data with database queries without touching the template. This is also the first page that requires sign-in, building on the sessions from Step 3.
+Replace the plain-text `/profile` placeholder with a designed page for signed-in users: an account header, spending summary, recent expenses and a category breakdown. This step is about layout and styling. The account details are real, taken from `g.user`, but the expense figures are fixed sample data built in `app.py`. A later step can replace the sample data with database queries without touching the template. This is also the first page that requires sign-in, building on the sessions from Step 3.
 
 ## Depends on
 
@@ -31,10 +31,9 @@ No database changes. `database/db.py` is not modified, and this step adds no que
 
 - **Create:** `templates/profile.html`, with these sections in order:
   1. **Account header** — an initial in a circle (the first letter of the name, uppercase), the name as the page's only `<h1>`, and the email.
-  2. **Sample data note** — "Sample data: your own expenses will appear here soon."
-  3. **Summary** — three cards: total spent, number of expenses, and top category.
-  4. **Recent expenses** — a table with date, description, category and amount, newest first. Show "—" when the description is missing. If there are no expenses, show "No expenses yet." instead of the table.
-  5. **Spending by category** — one row per category with its name, amount and a bar proportional to its share of the total, largest first. If there are no expenses, omit this section.
+  2. **Summary** — three cards: total spent, number of expenses, and top category.
+  3. **Recent expenses** — a table with date, description, category and amount, newest first. Show "—" when the description is missing. If there are no expenses, show "No expenses yet." instead of the table.
+  4. **Spending by category** — one row per category with its name, amount and a bar proportional to its share of the total, largest first. If there are no expenses, omit this section.
 - **Modify:** `templates/base.html` — turn the signed-in user's name in the navbar into a link to `url_for('profile')`.
 
 ### Template data
@@ -92,7 +91,6 @@ No new dependencies. No icon library, chart library or JavaScript is needed.
 - [ ] Opening `/profile` while signed out redirects to `/login`
 - [ ] After signing in as `demo@spendly.com` / `demo123`, `/profile` shows "Demo User", the email and the initial "D"
 - [ ] A different account sees its own name, email and initial
-- [ ] The sample data note is visible
 - [ ] The summary shows ₹6,848.50, 8 expenses and Shopping
 - [ ] The table lists 8 expenses, newest first, with formatted dates and right-aligned ₹ amounts
 - [ ] The breakdown lists 7 categories, largest first, with Food at ₹1,230.50 and bars in proportion

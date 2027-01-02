@@ -47,16 +47,6 @@
 
 .profile-email { color: var(--ink-muted); }
 
-.profile-note {
-    margin-bottom: 1.5rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--accent-2);
-    border-radius: var(--radius-sm);
-    background: var(--accent-2-light);
-    color: var(--ink-soft);
-    font-size: 0.875rem;
-}
-
 /* Cards */
 
 .profile-card {
